@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boyan Chess Club ♟️</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0.1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,0.1) 0, transparent 50%);
+            background-attachment: fixed;
+            color: #e2e8f0;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .glass-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.7) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(to right, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gold {
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(to right, #fbbf24, #f59e0b);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Toast Animation */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-animate {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col md:flex-row text-sm sm:text-base">
+
+    
+    <!-- Login Screen (Overlay) -->
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-darker/90 backdrop-blur-sm">
+        <div class="glass-card p-8 rounded-2xl w-full max-w-md text-center">
+            <img src="https://i.imgur.com/TqfRXHp.jpeg" alt="Boyan CC Logo" class="w-32 h-32 mx-auto rounded-full mb-4 border-4 border-gold-500 shadow-[0_0_20px_rgba(245,158,11,0.4)] object-cover">
+            <h1 class="text-3xl font-display font-bold text-white mb-2">Boyan Chess Club</h1>
+            <p class="text-slate-400 mb-8">Internal Rating System</p>
+            
+            <div class="space-y-4">
+                <button onclick="login('admin')" class="w-full btn-gold py-3 rounded-xl font-semibold shadow-lg">
+                    <i class="fa-solid fa-user-shield mr-2"></i> Login as Admin
+                </button>
+                <button onclick="login('member')" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-xl font-semibold transition border border-slate-700">
+                    <i class="fa-solid fa-user mr-2"></i> Login as Member
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="hidden md:flex flex-col w-64 glass border-r border-slate-800 min-h-screen sticky top-0">
+        <div class="p-6 flex items-center gap-3">
+            <img src="https://i.imgur.com/TqfRXHp.jpeg" alt="Logo" class="w-10 h-10 rounded-full border-2 border-gold-500 object-cover shadow-[0_0_10px_rgba(245,158,11,0.3)]">
+            <span class="font-display font-bold text-xl tracking-wide text-white">Boyan CC</span>
+        </div>
+        
+        <div class="flex-1 px-4 space-y-2 mt-4" id="navLinksDesktop">
+            <!-- Populated by JS -->
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <div class="flex items-center gap-3 mb-4 px-2">
+                <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-gold-400">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div>
+                    <div id="currentUserRole" class="font-semibold text-white capitalize">Admin</div>
+                    <div class="text-xs text-slate-400">Active Session</div>
+                </div>
+            </div>
+            <button onclick="logout()" class="w-full text-left px-4 py-2 text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition">
+                <i class="fa-solid fa-right-from-bracket w-6"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 glass border-t border-slate-800 z-40 pb-4">
+        <div class="flex justify-around items-center p-2" id="navLinksMobile">
+            <!-- Populated by JS -->
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 md:p-8 pb-24 md:pb-8 w-full max-w-7xl mx-auto overflow-x-hidden">
+        
+        <!-- Header Mobile -->
+        <div class="md:hidden flex items-center justify-between mb-6 glass p-4 rounded-xl">
+            <div class="flex items-center gap-3">
+                <img src="https://i.imgur.com/TqfRXHp.jpeg" alt="Logo" class="w-8 h-8 rounded-full border border-gold-500 object-cover shadow-[0_0_5px_rgba(245,158,11,0.3)]">
+                <span class="font-display font-bold text-lg text-white">Boyan CC</span>
+            </div>
+            <button onclick="logout()" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+            <div class="flex justify-between items-end mb-8">
+                <div>
+                    <h2 class="text-3xl font-display font-bold text-white mb-1">Dashboard</h2>
+                    <p class="text-slate-400">Overview statistik klub hari ini.</p>
+                </div>
+                <button onclick="navigate('add-match')" class="admin-only btn-gold px-4 py-2 rounded-lg font-medium text-sm hidden md:block">
+                    <i class="fa-solid fa-plus mr-1"></i> Input Match
+                </button>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="glass-card p-5 rounded-2xl">
+                    <div class="text-slate-400 text-sm mb-1">Total Members</div>
+                    <div class="text-3xl font-bold text-white" id="stat-members">0</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl">
+                    <div class="text-slate-400 text-sm mb-1">Total Matches</div>
+                    <div class="text-3xl font-bold text-white" id="stat-matches">0</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border border-gold-500/30">
+                    <div class="text-gold-400 text-sm mb-1">Top Rating</div>
+                    <div class="text-3xl font-bold text-white" id="stat-top-rating">0</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl">
+                    <div class="text-slate-400 text-sm mb-1">Avg Rating</div>
+                    <div class="text-3xl font-bold text-white" id="stat-avg-rating">0</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Top Players Widget -->
+                <div class="lg:col-span-2 glass-card rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-display font-semibold text-lg text-white">Top Players</h3>
+                        <button onclick="navigate('leaderboard')" class="text-gold-400 text-sm hover:underline">View All</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-slate-400 border-b border-slate-700/50">
+                                    <th class="pb-3 font-medium w-12">#</th>
+                                    <th class="pb-3 font-medium">Player</th>
+                                    <th class="pb-3 font-medium">Rating</th>
+                                    <th class="pb-3 font-medium text-right">W-D-L</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-top-players">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Recent Matches Widget -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-display font-semibold text-lg text-white">Recent Matches</h3>
+                    </div>
+                    <div class="space-y-4" id="dash-recent-matches">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: PLAYERS -->
+        <section id="view-players" class="view-section hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-display font-bold text-white mb-1">Data Pemain</h2>
+                    <p class="text-slate-400">Kelola roster Boyan Chess Club.</p>
+                </div>
+                <button onclick="openAddPlayerModal()" class="admin-only btn-gold px-4 py-2 rounded-lg font-medium text-sm w-full md:w-auto">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Tambah Pemain
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-0 overflow-hidden">
+                <div class="p-4 border-b border-slate-700/50 flex gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-search absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="searchPlayer" onkeyup="renderPlayersTable()" placeholder="Cari nama pemain..." class="w-full bg-slate-900/50 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:border-gold-500 transition">
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left whitespace-nowrap">
+                        <thead class="bg-slate-900/50">
+                            <tr class="text-slate-300 text-sm">
+                                <th class="p-4 font-medium">Nama</th>
+                                <th class="p-4 font-medium">Rating</th>
+                                <th class="p-4 font-medium">Peak</th>
+                                <th class="p-4 font-medium">Games</th>
+                                <th class="p-4 font-medium">Winrate</th>
+                                <th class="p-4 font-medium admin-only text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="players-table-body" class="divide-y divide-slate-800/50">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: LEADERBOARD -->
+        <section id="view-leaderboard" class="view-section hidden">
+            <div class="mb-8 text-center">
+                <i class="fa-solid fa-trophy text-4xl text-gold-500 mb-2"></i>
+                <h2 class="text-3xl font-display font-bold text-white mb-1">Leaderboard</h2>
+                <p class="text-slate-400">Peringkat resmi Boyan Chess Club.</p>
+            </div>
+
+            <div class="max-w-3xl mx-auto glass-card rounded-3xl p-2 md:p-6">
+                <div class="flex flex-col gap-3" id="leaderboard-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: INPUT MATCH -->
+        <section id="view-add-match" class="view-section hidden">
+            <div class="max-w-2xl mx-auto">
+                <div class="mb-8 text-center">
+                    <h2 class="text-3xl font-display font-bold text-white mb-1">Input Hasil Match</h2>
+                    <p class="text-slate-400">Sistem akan otomatis menghitung Elo Rating.</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 md:p-8">
+                    <form id="matchForm" onsubmit="handleMatchSubmit(event)">
+                        
+                        <!-- Versus Section -->
+                        <div class="flex flex-col md:flex-row items-center gap-6 mb-8">
+                            <!-- White Player -->
+                            <div class="flex-1 w-full relative">
+                                <label class="block text-slate-400 text-sm mb-2"><i class="fa-regular fa-square text-white"></i> Pemain Putih</label>
+                                <select id="whitePlayer" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 appearance-none">
+                                    <option value="">Pilih Pemain...</option>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            
+                            <div class="text-2xl font-display font-bold text-slate-500 italic">VS</div>
+
+                            <!-- Black Player -->
+                            <div class="flex-1 w-full relative">
+                                <label class="block text-slate-400 text-sm mb-2"><i class="fa-solid fa-square text-slate-900 border border-slate-500"></i> Pemain Hitam</label>
+                                <select id="blackPlayer" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 appearance-none">
+                                    <option value="">Pilih Pemain...</option>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Result Section -->
+                        <div class="mb-8">
+                            <label class="block text-slate-400 text-sm mb-3 text-center">Hasil Pertandingan</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="matchResult" value="1-0" required class="peer sr-only">
+                                    <div class="text-center py-4 rounded-xl border border-slate-700 bg-slate-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 peer-checked:text-gold-400 transition hover:bg-slate-700">
+                                        <div class="text-lg font-bold">1 - 0</div>
+                                        <div class="text-xs opacity-70 mt-1">Putih Menang</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="matchResult" value="0.5-0.5" class="peer sr-only">
+                                    <div class="text-center py-4 rounded-xl border border-slate-700 bg-slate-800 peer-checked:bg-blue-500/20 peer-checked:border-blue-500 peer-checked:text-blue-400 transition hover:bg-slate-700">
+                                        <div class="text-lg font-bold">½ - ½</div>
+                                        <div class="text-xs opacity-70 mt-1">Remis/Draw</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="matchResult" value="0-1" class="peer sr-only">
+                                    <div class="text-center py-4 rounded-xl border border-slate-700 bg-slate-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 peer-checked:text-gold-400 transition hover:bg-slate-700">
+                                        <div class="text-lg font-bold">0 - 1</div>
+                                        <div class="text-xs opacity-70 mt-1">Hitam Menang</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Time Control -->
+                        <div class="mb-8">
+                            <label class="block text-slate-400 text-sm mb-3">Time Control</label>
+                            <select id="timeControl" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500">
+                                <option value="Blitz">Blitz (3 min / 5 min)</option>
+                                <option value="Rapid" selected>Rapid (10 min / 15 min)</option>
+                                <option value="Classical">Classical (>30 min)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="w-full btn-gold py-4 rounded-xl font-bold text-lg shadow-lg">
+                            Submit & Hitung Elo
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: MATCH HISTORY -->
+        <section id="view-history" class="view-section hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-display font-bold text-white mb-1">Riwayat Match</h2>
+                <p class="text-slate-400">Log semua pertandingan Boyan Chess Club.</p>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left whitespace-nowrap">
+                        <thead class="bg-slate-900/50">
+                            <tr class="text-slate-300 text-sm">
+                                <th class="p-4 font-medium">Waktu</th>
+                                <th class="p-4 font-medium text-right w-1/3">Putih</th>
+                                <th class="p-4 font-medium text-center">Skor</th>
+                                <th class="p-4 font-medium w-1/3">Hitam</th>
+                                <th class="p-4 font-medium">Tipe</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-800/50">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- VIEW: PLAYER PROFILE -->
+        <section id="view-profile" class="view-section hidden">
+            <button onclick="navigate('players')" class="text-slate-400 hover:text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+            <div id="profile-content">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modals -->
+    <!-- Add Player Modal -->
+    <div id="addPlayerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-darker/80 backdrop-blur-sm p-4">
+        <div class="glass-card p-6 rounded-2xl w-full max-w-md border border-slate-700">
+            <h3 class="text-xl font-bold text-white mb-4">Tambah Pemain Baru</h3>
+            <form id="addPlayerForm" onsubmit="handleAddPlayer(event)">
+                <div class="mb-4">
+                    <label class="block text-slate-400 text-sm mb-2">Nama Lengkap</label>
+                    <input type="text" id="newPlayerName" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-gold-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-slate-400 text-sm mb-2">Initial Rating (Default: 1500)</label>
+                    <input type="number" id="newPlayerRating" value="1500" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-gold-500">
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('addPlayerModal')" class="px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">Batal</button>
+                    <button type="submit" class="btn-gold px-4 py-2 rounded-lg font-medium">Simpan Pemain</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        // --- STATE MANAGEMENT (Simulating Google Sheets / DB) ---
+        // We use localStorage to persist data in the browser.
+        const STORAGE_KEY = 'boyan_chess_data';
+        
+        let state = {
+            players: [],
+            matches: []
+        };
+
+        let currentUserRole = null; // 'admin' or 'member'
+
+        // Initial Dummy Data if storage is empty
+        const initialData = {
+            players: [
+                { id: 'p1', name: 'Andika', rating: 1607, peakRating: 1607, games: 15, wins: 10, draws: 2, losses: 3, joinDate: new Date().toISOString(), ratingHistory: [1500, 1550, 1607] },
+                { id: 'p2', name: 'Bima', rating: 1493, peakRating: 1520, games: 10, wins: 4, draws: 1, losses: 5, joinDate: new Date().toISOString(), ratingHistory: [1500, 1520, 1493] },
+                { id: 'p3', name: 'Candra', rating: 1550, peakRating: 1550, games: 5, wins: 3, draws: 2, losses: 0, joinDate: new Date().toISOString(), ratingHistory: [1500, 1550] },
+                { id: 'p4', name: 'Dimas', rating: 1450, peakRating: 1500, games: 8, wins: 2, draws: 1, losses: 5, joinDate: new Date().toISOString(), ratingHistory: [1500, 1450] }
+            ],
+            matches: [
+                { id: 'm1', date: new Date().toISOString(), whiteId: 'p1', blackId: 'p2', result: '1-0', timeControl: 'Rapid', whiteRatingChange: '+14', blackRatingChange: '-14' },
+                { id: 'm2', date: new Date(Date.now() - 86400000).toISOString(), whiteId: 'p3', blackId: 'p4', result: '1-0', timeControl: 'Blitz', whiteRatingChange: '+16', blackRatingChange: '-16' }
+            ]
+        };
+
+        function loadData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                state = JSON.parse(data);
+            } else {
+                state = JSON.parse(JSON.stringify(initialData));
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // --- AUTH LOGIC ---
+        function login(role) {
+            currentUserRole = role;
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('currentUserRole').innerText = role;
+            
+            // Toggle admin specific elements
+            const adminEls = document.querySelectorAll('.admin-only');
+            adminEls.forEach(el => {
+                el.style.display = role === 'admin' ? '' : 'none';
+            });
+            
+            setupNavigation();
+            navigate('dashboard');
+            showToast('Login berhasil sebagai ' + role, 'success');
+        }
+
+        function logout() {
+            currentUserRole = null;
+            document.getElementById('loginScreen').style.display = 'flex';
+        }
+
+        // --- NAVIGATION ROUTING ---
+        const navItems = [
+            { id: 'dashboard', icon: 'fa-chart-pie', label: 'Dashboard', adminOnly: false },
+            { id: 'leaderboard', icon: 'fa-trophy', label: 'Leaderboard', adminOnly: false },
+            { id: 'players', icon: 'fa-users', label: 'Pemain', adminOnly: false },
+            { id: 'add-match', icon: 'fa-plus-circle', label: 'Input Match', adminOnly: true },
+            { id: 'history', icon: 'fa-history', label: 'Riwayat', adminOnly: false },
+        ];
+
+        function setupNavigation() {
+            const deskContainer = document.getElementById('navLinksDesktop');
+            const mobContainer = document.getElementById('navLinksMobile');
+            
+            deskContainer.innerHTML = '';
+            mobContainer.innerHTML = '';
+
+            navItems.forEach(item => {
+                if (item.adminOnly && currentUserRole !== 'admin') return;
+
+                // Desktop Link
+                const btnDesk = document.createElement('button');
+                btnDesk.className = `w-full text-left px-4 py-3 rounded-xl transition flex items-center gap-3 font-medium text-slate-400 hover:text-white hover:bg-slate-800 nav-btn-${item.id}`;
+                btnDesk.onclick = () => navigate(item.id);
+                btnDesk.innerHTML = `<i class="fa-solid ${item.icon} w-5 text-center"></i> ${item.label}`;
+                deskContainer.appendChild(btnDesk);
+
+                // Mobile Link
+                const btnMob = document.createElement('button');
+                btnMob.className = `flex flex-col items-center justify-center w-16 h-14 rounded-xl text-slate-400 transition nav-btn-${item.id}`;
+                btnMob.onclick = () => navigate(item.id);
+                btnMob.innerHTML = `<i class="fa-solid ${item.icon} text-lg mb-1"></i><span class="text-[10px] font-medium">${item.label}</span>`;
+                mobContainer.appendChild(btnMob);
+            });
+        }
+
+        function navigate(viewId) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Show target view safely
+            const targetView = document.getElementById(`view-${viewId}`);
+            if (targetView) targetView.classList.remove('hidden');
+
+            // Update active states
+            document.querySelectorAll('[class*="nav-btn-"]').forEach(el => {
+                el.classList.remove('bg-gold-500/10', 'text-gold-400', 'text-white');
+                el.classList.add('text-slate-400');
+            });
+            document.querySelectorAll(`.nav-btn-${viewId}`).forEach(el => {
+                el.classList.add('bg-gold-500/10', 'text-gold-400');
+                el.classList.remove('text-slate-400');
+            });
+
+            // Call render function based on view dengan pengaman try-catch
+            try {
+                if (viewId === 'dashboard') renderDashboard();
+                if (viewId === 'players') renderPlayersTable();
+                if (viewId === 'leaderboard') renderLeaderboard();
+                if (viewId === 'add-match') renderMatchForm();
+                if (viewId === 'history') renderHistory();
+            } catch(err) {
+                console.error("Terjadi error saat load menu:", err);
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        //        
+
+        function getKFactor(games) {
+            if (games < 30) return 32;
+            if (games >= 100) return 16;
+            return 20;
+        }
+
+        function calculateElo(ratingA, ratingB, scoreA, gamesA, gamesB) {
+            const expectedA = getExpectedScore(ratingA, ratingB);
+            const expectedB = getExpectedScore(ratingB, ratingA);
+            const scoreB = 1 - scoreA;
+
+            const kA = getKFactor(gamesA);
+            const kB = getKFactor(gamesB);
+
+            const newRatingA = Math.round(ratingA + kA * (scoreA - expectedA));
+            const newRatingB = Math.round(ratingB + kB * (scoreB - expectedB));
+
+            return {
+                newRatingA,
+                newRatingB,
+                diffA: newRatingA - ratingA,
+                diffB: newRatingB - ratingB
+            };
+        }
+
+        // --- STREAMING_CHUNK:Implementing UI rendering and routing logic... ---
+        
+        // UTILS
+        function getPlayer(id) {
+            return state.players.find(p => p.id === id);
+        }
+        function formatDate(dateStr) {
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit' });
+        }
+        function formatRatingChange(diff) {
+            const val = parseInt(diff);
+            if (val > 0) return `<span class="text-green-400">+${val}</span>`;
+            if (val < 0) return `<span class="text-red-400">${val}</span>`;
+            return `<span class="text-slate-400">0</span>`;
+        }
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let colorClass = 'bg-slate-800 border-slate-700 text-white';
+            let icon = 'fa-info-circle text-blue-400';
+            
+            if(type === 'success') {
+                colorClass = 'bg-slate-800 border-green-500/30 text-white';
+                icon = 'fa-check-circle text-green-400';
+            } else if (type === 'error') {
+                colorClass = 'bg-red-900/90 border-red-500/50 text-white';
+                icon = 'fa-exclamation-triangle text-red-400';
+            }
+
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg toast-animate ${colorClass}`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease-out';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // VIEWS RENDERING
+
+        function renderDashboard() {
+            document.getElementById('stat-members').innerText = state.players.length;
+            document.getElementById('stat-matches').innerText = state.matches.length;
+            
+            const sorted = [...state.players].sort((a,b) => b.rating - a.rating);
+            document.getElementById('stat-top-rating').innerText = sorted.length ? sorted[0].rating : 0;
+            
+            const avg = sorted.length ? Math.round(sorted.reduce((sum, p) => sum + p.rating, 0) / sorted.length) : 0;
+            document.getElementById('stat-avg-rating').innerText = avg;
+
+            // Top Players Widget
+            const topPlayersTbody = document.getElementById('dash-top-players');
+            topPlayersTbody.innerHTML = '';
+            sorted.slice(0, 5).forEach((p, idx) => {
+                let rankStyle = 'text-slate-400';
+                if(idx === 0) rankStyle = 'text-gold-400 font-bold';
+                if(idx === 1) rankStyle = 'text-slate-300 font-bold'; // Silver
+                if(idx === 2) rankStyle = 'text-amber-600 font-bold'; // Bronze
+
+                topPlayersTbody.innerHTML += `
+                    <tr class="border-b border-slate-700/30 last:border-0 hover:bg-slate-800/30 transition cursor-pointer" onclick="viewProfile('${p.id}')">
+                        <td class="py-3 ${rankStyle}">${idx + 1}</td>
+                        <td class="py-3 font-medium text-white">${p.name}</td>
+                        <td class="py-3 text-gold-400 font-semibold">${p.rating}</td>
+                        <td class="py-3 text-right text-sm text-slate-400">${p.wins}-${p.draws}-${p.losses}</td>
+                    </tr>
+                `;
+            });
+
+            // Recent Matches Widget
+            const recentMatchesDiv = document.getElementById('dash-recent-matches');
+            recentMatchesDiv.innerHTML = '';
+            const recent = [...state.matches].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+            
+            if(recent.length === 0) {
+                recentMatchesDiv.innerHTML = '<p class="text-slate-500 text-sm">Belum ada match.</p>';
+            }
+
+            recent.forEach(m => {
+                const white = getPlayer(m.whiteId);
+                const black = getPlayer(m.blackId);
+                let scoreText = '';
+                if(m.result === '1-0') scoreText = '<span class="px-2 py-1 bg-slate-700 rounded text-white font-bold text-xs">1 - 0</span>';
+                else if(m.result === '0-1') scoreText = '<span class="px-2 py-1 bg-slate-700 rounded text-white font-bold text-xs">0 - 1</span>';
+                else scoreText = '<span class="px-2 py-1 bg-slate-700 rounded text-white font-bold text-xs">½ - ½</span>';
+
+                recentMatchesDiv.innerHTML += `
+                    <div class="flex items-center justify-between p-3 bg-slate-800/50 rounded-xl border border-slate-700/50">
+                        <div class="flex-1 text-right font-medium ${m.result==='1-0'?'text-white':'text-slate-400'} truncate px-2">${white?.name || 'Unknown'}</div>
+                        <div class="shrink-0">${scoreText}</div>
+                        <div class="flex-1 text-left font-medium ${m.result==='0-1'?'text-white':'text-slate-400'} truncate px-2">${black?.name || 'Unknown'}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderPlayersTable() {
+            const query = document.getElementById('searchPlayer').value.toLowerCase();
+            const tbody = document.getElementById('players-table-body');
+            tbody.innerHTML = '';
+
+            let players = state.players.filter(p => p.name && p.name.toLowerCase().includes(query));
+            players.sort((a,b) => (a.name || '').localeCompare(b.name || ''));
+
+            players.forEach(p => {
+                const winrate = p.games > 0 ? Math.round((p.wins / p.games) * 100) : 0;
+                
+                let actionBtns = '';
+                if (currentUserRole === 'admin') {
+                    actionBtns = `
+                        <td class="p-4 text-right">
+                            <button onclick="deletePlayer('${p.id}')" class="text-slate-400 hover:text-red-400 p-2 rounded hover:bg-red-400/10 transition" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    `;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-800/50 transition">
+                        <td class="p-4">
+                            <button onclick="viewProfile('${p.id}')" class="font-semibold text-white hover:text-gold-400 transition">${p.name}</button>
+                        </td>
+                        <td class="p-4 font-bold text-gold-400">${p.rating}</td>
+                        <td class="p-4 text-slate-300">${p.peakRating}</td>
+                        <td class="p-4 text-slate-300">${p.games}</td>
+                        <td class="p-4 text-slate-300">
+                            <div class="flex items-center gap-2">
+                                <div class="w-16 h-2 bg-slate-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gold-500" style="width: ${winrate}%"></div>
+                                </div>
+                                <span class="text-xs">${winrate}%</span>
+                            </div>
+                        </td>
+                        ${currentUserRole === 'admin' ? actionBtns : '<td class="admin-only hidden"></td>'}
+                    </tr>
+                `;
+            });
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboard-list');
+            container.innerHTML = '';
+
+            const sorted = [...state.players].sort((a,b) => b.rating - a.rating);
+
+            sorted.forEach((p, idx) => {
+                let badge = '';
+                let bgClass = 'bg-slate-800/40 border-slate-700/50';
+                if(idx === 0) {
+                    badge = '<i class="fa-solid fa-crown text-gold-400 text-xl"></i>';
+                    bgClass = 'bg-gold-500/10 border-gold-500/30 shadow-[0_0_15px_rgba(245,158,11,0.1)]';
+                } else if(idx === 1) {
+                    badge = '<i class="fa-solid fa-medal text-slate-300 text-xl"></i>';
+                } else if(idx === 2) {
+                    badge = '<i class="fa-solid fa-medal text-amber-700 text-xl"></i>';
+                } else {
+                    badge = `<span class="text-slate-500 font-bold w-6 text-center">${idx + 1}</span>`;
+                }
+
+                container.innerHTML += `
+                    <div class="flex items-center gap-4 p-4 rounded-2xl border ${bgClass} hover:bg-slate-700/50 transition cursor-pointer" onclick="viewProfile('${p.id}')">
+                        <div class="w-10 flex justify-center shrink-0">${badge}</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-lg text-white">${p.name}</h3>
+                            <div class="text-xs text-slate-400">${p.games} Games | WR: ${p.games ? Math.round((p.wins/p.games)*100) : 0}%</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-display font-bold text-gold-400">${p.rating}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderMatchForm() {
+            const wSelect = document.getElementById('whitePlayer');
+            const bSelect = document.getElementById('blackPlayer');
+            
+            const options = state.players.sort((a,b)=>a.name.localeCompare(b.name)).map(p => `<option value="${p.id}">${p.name} (${p.rating})</option>`).join('');
+            
+            wSelect.innerHTML = '<option value="">Pilih Pemain Putih...</option>' + options;
+            bSelect.innerHTML = '<option value="">Pilih Pemain Hitam...</option>' + options;
+
+            // Reset form
+            document.getElementById('matchForm').reset();
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+            
+            const sorted = [...state.matches].sort((a,b) => new Date(b.date) - new Date(a.date));
+            
+            sorted.forEach(m => {
+                const w = getPlayer(m.whiteId);
+                const b = getPlayer(m.blackId);
+                
+                let wResClass = 'text-slate-400';
+                let bResClass = 'text-slate-400';
+                let scoreText = '½ - ½';
+
+                if(m.result === '1-0') {
+                    wResClass = 'text-green-400 font-bold';
+                    bResClass = 'text-red-400';
+                    scoreText = '1 - 0';
+                } else if(m.result === '0-1') {
+                    wResClass = 'text-red-400';
+                    bResClass = 'text-green-400 font-bold';
+                    scoreText = '0 - 1';
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-800/30 transition">
+                        <td class="p-4 text-xs text-slate-400">${formatDate(m.date)}</td>
+                        <td class="p-4 text-right">
+                            <div class="font-medium text-white">${w?.name || 'Unknown'}</div>
+                            <div class="text-xs">${formatRatingChange(m.whiteRatingChange)}</div>
+                        </td>
+                        <td class="p-4 text-center">
+                            <div class="inline-block px-3 py-1 bg-slate-800 border border-slate-700 rounded-lg text-white font-bold tracking-widest">${scoreText}</div>
+                        </td>
+                        <td class="p-4 text-left">
+                            <div class="font-medium text-white">${b?.name || 'Unknown'}</div>
+                            <div class="text-xs">${formatRatingChange(m.blackRatingChange)}</div>
+                        </td>
+                        <td class="p-4 text-xs text-slate-500">${m.timeControl}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- ACTIONS ---
+
+        function handleMatchSubmit(e) {
+            e.preventDefault();
+            
+            const whiteId = document.getElementById('whitePlayer').value;
+            const blackId = document.getElementById('blackPlayer').value;
+            const result = document.querySelector('input[name="matchResult"]:checked').value;
+            const timeControl = document.getElementById('timeControl').value;
+
+            if(whiteId === blackId) {
+                showToast('Pemain Putih dan Hitam tidak boleh sama!', 'error');
+                return;
+            }
+
+            const pWhite = getPlayer(whiteId);
+            const pBlack = getPlayer(blackId);
+
+            let scoreW = 0.5;
+            if(result === '1-0') scoreW = 1;
+            if(result === '0-1') scoreW = 0;
+
+            // Calculate Elo
+            const calc = calculateElo(pWhite.rating, pBlack.rating, scoreW, pWhite.games, pBlack.games);
+
+            // Update Match History
+            const newMatch = {
+                id: 'm' + Date.now(),
+                date: new Date().toISOString(),
+                whiteId,
+                blackId,
+                result,
+                timeControl,
+                whiteRatingChange: calc.diffA > 0 ? `+${calc.diffA}` : calc.diffA.toString(),
+                blackRatingChange: calc.diffB > 0 ? `+${calc.diffB}` : calc.diffB.toString()
+            };
+            state.matches.push(newMatch);
+
+            // Update Player Stats
+            pWhite.rating = calc.newRatingA;
+            if(pWhite.rating > pWhite.peakRating) pWhite.peakRating = pWhite.rating;
+            pWhite.games++;
+            if(scoreW === 1) pWhite.wins++;
+            else if(scoreW === 0) pWhite.losses++;
+            else pWhite.draws++;
+            if(!pWhite.ratingHistory) pWhite.ratingHistory = [1500];
+            pWhite.ratingHistory.push(pWhite.rating);
+
+            pBlack.rating = calc.newRatingB;
+            if(pBlack.rating > pBlack.peakRating) pBlack.peakRating = pBlack.rating;
+            pBlack.games++;
+            if(scoreW === 0) pBlack.wins++;
+            else if(scoreW === 1) pBlack.losses++;
+            else pBlack.draws++;
+            if(!pBlack.ratingHistory) pBlack.ratingHistory = [1500];
+            pBlack.ratingHistory.push(pBlack.rating);
+
+            saveData();
+            showToast('Match berhasil disimpan & Rating diupdate!', 'success');
+            navigate('dashboard');
+        }
+
+        function openAddPlayerModal() {
+            document.getElementById('addPlayerForm').reset();
+            document.getElementById('addPlayerModal').classList.remove('hidden');
+            document.getElementById('addPlayerModal').classList.add('flex');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        function handleAddPlayer(e) {
+            e.preventDefault();
+            const name = document.getElementById('newPlayerName').value;
+            const initRating = parseInt(document.getElementById('newPlayerRating').value) || 1500;
+
+            const newPlayer = {
+                id: 'p' + Date.now(),
+                name,
+                rating: initRating,
+                peakRating: initRating,
+                games: 0,
+                wins: 0,
+                draws: 0,
+                losses: 0,
+                joinDate: new Date().toISOString(),
+                ratingHistory: [initRating]
+            };
+
+            state.players.push(newPlayer);
+            saveData();
+            closeModal('addPlayerModal');
+            showToast('Pemain berhasil ditambahkan!', 'success');
+            renderPlayersTable();
+        }
+
+        function deletePlayer(id) {
+            if(confirm('Yakin ingin menghapus pemain ini? Data pertandingan terkait mungkin akan kehilangan referensi nama.')) {
+                state.players = state.players.filter(p => p.id !== id);
+                saveData();
+                showToast('Pemain dihapus.', 'success');
+                renderPlayersTable();
+            }
+        }
+
+        // --- PROFILE VIEW WITH CHART ---
+        let ratingChart = null;
+
+        function viewProfile(playerId) {
+            const p = getPlayer(playerId);
+            if(!p) return;
+
+            navigate('profile');
+            const container = document.getElementById('profile-content');
+            
+            const winrate = p.games > 0 ? Math.round((p.wins / p.games) * 100) : 0;
+
+            container.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 md:p-8 mb-6">
+                    <div class="flex flex-col md:flex-row gap-6 items-center md:items-start">
+                        <div class="w-32 h-32 rounded-full bg-slate-800 border-4 border-slate-700 flex items-center justify-center text-5xl text-slate-500 shrink-0 shadow-xl">
+                            <i class="fa-solid fa-chess-pawn"></i>
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <h2 class="text-4xl font-display font-bold text-white mb-2">${p.name}</h2>
+                            <div class="text-gold-400 font-bold text-2xl mb-4"><i class="fa-solid fa-star text-sm relative -top-1"></i> ${p.rating}</div>
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+                                <div class="bg-slate-900/50 rounded-xl p-3 border border-slate-700/50">
+                                    <div class="text-slate-400 text-xs mb-1">Peak Rating</div>
+                                    <div class="text-lg font-semibold text-white">${p.peakRating}</div>
+                                </div>
+                                <div class="bg-slate-900/50 rounded-xl p-3 border border-slate-700/50">
+                                    <div class="text-slate-400 text-xs mb-1">Total Games</div>
+                                    <div class="text-lg font-semibold text-white">${p.games}</div>
+                                </div>
+                                <div class="bg-slate-900/50 rounded-xl p-3 border border-slate-700/50">
+                                    <div class="text-slate-400 text-xs mb-1">Winrate</div>
+                                    <div class="text-lg font-semibold text-white">${winrate}%</div>
+                                </div>
+                                <div class="bg-slate-900/50 rounded-xl p-3 border border-slate-700/50">
+                                    <div class="text-slate-400 text-xs mb-1">Record (W-D-L)</div>
+                                    <div class="text-lg font-semibold text-white">${p.wins}-${p.draws}-${p.losses}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 md:p-8">
+                    <h3 class="font-display font-bold text-xl text-white mb-6">Grafik Rating Progress</h3>
+                    <div class="w-full h-64 relative">
+                        <canvas id="ratingChartCanvas"></canvas>
+                    </div>
+                </div>
+            `;
+
+            // Draw Chart
+            setTimeout(() => {
+                const ctx = document.getElementById('ratingChartCanvas').getContext('2d');
+                if(ratingChart) ratingChart.destroy();
+                
+                const historyData = p.ratingHistory || [p.rating];
+                const labels = historyData.map((_, i) => i === 0 ? 'Start' : `Game ${i}`);
+
+                ratingChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Rating',
+                            data: historyData,
+                            borderColor: '#fbbf24',
+                            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#fbbf24',
+                            pointRadius: 4,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                grid: { color: 'rgba(255,255,255,0.05)' },
+                                ticks: { color: '#94a3b8' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#94a3b8' }
+                            }
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        // Initialize App
+        window.onload = () => {
+            loadData();
+            // App starts at login screen
+        };
+
+    </script>
+</body>
+</html>
